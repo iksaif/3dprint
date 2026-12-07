@@ -42,15 +42,20 @@ fit-test: $(OUT)/fit_test.stl $(OUT)/fit_test_mat.stl \
           $(OUT)/fit_test_dowel.stl $(OUT)/fit_test_dowel_mat.stl $(OUT)/fit_test_cable.stl \
           $(OUT)/fit_test_lip.stl
 
-SHOT_SIZE   = 1600,1200
-SHOT_CAMERA = 0,52,10,68,0,30,400
+# Rendered at twice the final size and scaled down: OpenSCAD does not
+# antialias, so this is what takes the stair-steps off every curved edge.
+# The camera aims at the middle of the dock's bounding box.
+SHOT_SIZE   = 1600x1200
+SHOT_RENDER = 3200,2400
+SHOT_CAMERA = 0,59,22,62,0,28,470
 shots:
-	@mkdir -p docs
+	@mkdir -p docs $(OUT)
 	@for s in $(STYLES); do \
 	  echo "  docs/$$s.png"; \
-	  $(SCADRUN) -D "style=\"$$s\"" -D 'part="showcase"' \
-	    --imgsize=$(SHOT_SIZE) --camera=$(SHOT_CAMERA) --colorscheme=Tomorrow \
-	    -o docs/$$s.png $(SCAD) >/dev/null; \
+	  $(SCADRUN) -D "style=\"$$s\"" -D 'part="showcase"' --render=force \
+	    --imgsize=$(SHOT_RENDER) --camera=$(SHOT_CAMERA) --colorscheme=Tomorrow \
+	    -o $(OUT)/shot_$$s.png $(SCAD) >/dev/null && \
+	  magick $(OUT)/shot_$$s.png -filter Lanczos -resize $(SHOT_SIZE) -strip docs/$$s.png || exit 1; \
 	done
 
 # The asserts in params.scad run per style, so building every style IS a check

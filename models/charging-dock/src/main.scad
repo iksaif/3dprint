@@ -14,16 +14,24 @@ module chassis() {
     top_plate();
 }
 
-module assembly() {
-    chassis_colour = style == "furniture" ? [0.63, 0.45, 0.31]
-                   : style == "faceted"   ? [0.15, 0.17, 0.18]
-                   : style == "atelier"   ? [0.45, 0.30, 0.19]
-                   :                        [0.25, 0.27, 0.26];
-    insert_colour  = style == "atelier"   ? [0.60, 0.36, 0.19]
-                   :                        [0.025, 0.03, 0.03];
+// Render colours, shared by the assembly and the showcase. The black TPU and
+// the white pucks are kept off pure black and white so they still shade.
+chassis_colour = style == "furniture" ? [0.63, 0.45, 0.31]
+               : style == "faceted"   ? [0.15, 0.17, 0.18]
+               : style == "atelier"   ? [0.45, 0.30, 0.19]
+               :                        [0.25, 0.27, 0.26];
+insert_colour  = style == "atelier"   ? [0.60, 0.36, 0.19]
+               :                        [0.07, 0.075, 0.08];
+puck_colour    = [0.80, 0.81, 0.82];
+
+module chassis_coloured() {
     color(chassis_colour) base();
     color(chassis_colour * 1.15) top_plate();
     color(insert_colour) top_insert();
+}
+
+module assembly() {
+    chassis_coloured();
     if (show_fit_dummies) fit_dummies();
 }
 
@@ -31,17 +39,9 @@ module assembly() {
 // without the cable-clearance envelopes that fit_dummies() draws for
 // interference checking. Not printable -- the pucks are not part geometry.
 module showcase() {
-    chassis_colour = style == "furniture" ? [0.63, 0.45, 0.31]
-                   : style == "faceted"   ? [0.15, 0.17, 0.18]
-                   : style == "atelier"   ? [0.45, 0.30, 0.19]
-                   :                        [0.25, 0.27, 0.26];
-    insert_colour  = style == "atelier"   ? [0.60, 0.36, 0.19]
-                   :                        [0.025, 0.03, 0.03];
-    color(chassis_colour) base();
-    color(chassis_colour * 1.15) top_plate();
-    color(insert_colour) top_insert();
+    chassis_coloured();
     for (cx = puck_xs)
-        color([0.93, 0.94, 0.92]) puck_fit_dummy(cx);
+        color(puck_colour) puck_fit_dummy(cx);
 }
 
 module dim(name, value) { echo(str("DIM|", name, "|", value)); }
